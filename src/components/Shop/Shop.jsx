@@ -17,7 +17,7 @@ const Shop = () => {
   const { count } = useLoaderData();
   console.log(count);
 
-  const numberOfPages = Math.ceil(count / itemsPerPage);
+  const numberOfPages = Math.ceil((count || 0) / itemsPerPage);
 
   // sysytem: 1
 
@@ -33,10 +33,14 @@ const Shop = () => {
   console.log(pages);
 
   useEffect(() => {
-    fetch("http://localhost:5000/products")
+    fetch(
+      `http://localhost:5000/products?page=${currentPage}&size=${itemsPerPage}`,
+    )
       .then((res) => res.json())
-      .then((data) => setProducts(data));
-  }, []);
+      .then((data) => {
+        setProducts(data.result || []);
+      });
+  }, [currentPage, itemsPerPage]);
 
   useEffect(() => {
     const storedCart = getShoppingCart();
@@ -89,18 +93,17 @@ const Shop = () => {
     setCurrentPage(0);
   };
 
-
   const handlePrev = () => {
-    if(currentPage > 0) {
-        setCurrentPage(currentPage - 1);
+    if (currentPage > 0) {
+      setCurrentPage(currentPage - 1);
     }
-  }
+  };
 
   const handleNext = () => {
-    if(currentPage < pages.length - 1) {
-        setCurrentPage(currentPage + 1);
+    if (currentPage < pages.length - 1) {
+      setCurrentPage(currentPage + 1);
     }
-  }
+  };
 
   return (
     <div className="shop-container">
@@ -125,8 +128,10 @@ const Shop = () => {
         <button onClick={handlePrev}>Prev</button>
         {pages.map((page) => (
           <button
-          className={currentPage === page && "selected"}
-           onClick={() => setCurrentPage(page)} key={page}>
+            className={currentPage === page ? "selected" : undefined}
+            onClick={() => setCurrentPage(page)}
+            key={page}
+          >
             {page}
           </button>
         ))}
